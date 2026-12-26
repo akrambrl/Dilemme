@@ -1314,7 +1314,15 @@ function initCommandePage() {
 
   /* Code promo */
   const promoForm = $('#promo-form');
-  if (promoForm) {
+  /* Aucun code ouvert : le champ inviterait à en chercher un qui n'existe pas.
+     Il réapparaît dès qu'une entrée est ajoutée à PROMO_CODES. */
+  if (promoForm && !Object.keys(PROMO_CODES || {}).length) {
+    /* Le frère se lit avant le retrait : après, le lien au parent est rompu
+       et le séparateur resterait orphelin. */
+    const feuille = promoForm.previousElementSibling;
+    if (feuille && feuille.classList.contains('leaf-divider')) feuille.remove();
+    promoForm.remove();
+  } else if (promoForm) {
     promoForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const input = $('#promo-input');

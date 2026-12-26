@@ -647,11 +647,14 @@ const PRODUCTS = [
   },
 ];
 
-/* Codes promo acceptés au moment de la commande */
-const PROMO_CODES = {
-  CLICK5: { type: 'amount', value: 5, min: 30, label: '-5 € dès 30 € de commande' },
-  ETUDIANT: { type: 'percent', value: 15, label: '-15 % tarif étudiant' },
-};
+/* Codes promo acceptés au moment de la commande.
+   Vide : le champ « Code promo » disparaît alors de la page de commande.
+   Pour en ouvrir un, ajoutez une entrée ici, par exemple :
+     RENTREE: { type: 'percent', value: 10, label: '-10 % offre de rentrée' },
+     LIVRAISON: { type: 'amount', value: 5, min: 30, label: '-5 € dès 30 €' },
+   type 'percent' = pourcentage, 'amount' = somme en euros ; min = montant
+   minimum de commande, facultatif. */
+const PROMO_CODES = {};
 
 /* ==========================================================================
    COMMANDE EN LIGNE — quel système reçoit les commandes ?
