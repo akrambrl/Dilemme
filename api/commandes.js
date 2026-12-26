@@ -189,19 +189,35 @@ async function marquerWhatsapp(req, res) {
  * refusé par le stockage au-delà d'une certaine taille de requête.
  */
 async function lister(res, depuis, limite) {
-  const refs = (await redis(['lrange', INDEX, '0', String(Math.min(limite, MAX_INDEX) - 1)])) || [];
-  if (!refs.length) return res.status(200).json({ commandes: [] });
+  /* Une panne du stockage ne doit pas barrer l'entrée de la console : le
+     restaurant verrait « Opération impossible » et croirait son mot de passe
+     refusé. On le laisse entrer avec une liste vide et un état explicite, et
+     c'est l'écran qui annonce la panne. */
+  let refs;
+  try {
+    refs = (await redis(['lrange', INDEX, '0', String(Math.min(limite, MAX_INDEX) - 1)])) || [];
+  } catch (err) {
+    return res.status(200).json({ commandes: [], stockage: 'indisponible' });
+  }
+  if (!refs.length) return res.status(200).json({ commandes: [], stockage: 'base' });
 
   const commandes = [];
-  for (let i = 0; i < refs.length; i += 100) {
-    const paquet = refs.slice(i, i + 100).map((r) => PREFIXE + r);
-    const valeurs = (await redis(['mget', ...paquet])) || [];
-    valeurs.forEach((v) => {
-      try { if (v) commandes.push(JSON.parse(v)); } catch (e) { /* entrée illisible */ }
-    });
+  try {
+    for (let i = 0; i < refs.length; i += 100) {
+      const paquet = refs.slice(i, i + 100).map((r) => PREFIXE + r);
+      const valeurs = (await redis(['mget', ...paquet])) || [];
+      valeurs.forEach((v) => {
+        try { if (v) commandes.push(JSON.parse(v)); } catch (e) { /* entrée illisible */ }
+      });
+    }
+  } catch (err) {
+    /* Les paquets déjà lus restent affichables : mieux vaut une liste
+       partielle signalée qu'un écran vide. */
+    return res.status(200).json({ commandes, stockage: 'indisponible' });
   }
   return res.status(200).json({
     commandes: depuis ? commandes.filter((c) => c.creeLe >= depuis) : commandes,
+    stockage: 'base',
   });
 }
 
@@ -264,6 +280,9 @@ module.exports = async function handler(req, res) {
     }
     return await changerStatut(req, res);
   } catch (err) {
-    return res.status(500).json({ erreur: 'Opération impossible. Réessayez.' });
+    return res.status(500).json({
+      erreur: 'La base de données ne répond pas. Vérifiez la base Upstash et les '
+            + 'variables UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN sur Vercel.',
+    });
   }
 };

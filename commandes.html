@@ -9,7 +9,7 @@
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/fonts.css?v=86a2b68b">
-<link rel="stylesheet" href="assets/css/styles.css?v=574a6ad2">
+<link rel="stylesheet" href="assets/css/styles.css?v=f134e727">
 <style>
   /* Écran de caisse : lisible à un mètre, utilisable d'une main. */
   .caisse { max-width: 900px; margin-inline: auto; padding: 16px 16px 120px; }
@@ -332,6 +332,14 @@
   </header>
 
   <section id="vue-commandes">
+  <div class="notice notice--warn" id="panne" hidden style="margin-bottom:16px">
+    <span aria-hidden="true">&#9888;</span>
+    <span><strong>La base de données ne répond plus.</strong>
+      Les commandes passées en ligne ne sont pas enregistrées ici : les clients
+      sont automatiquement renvoyés vers WhatsApp, surveillez ce canal.
+      À rétablir : la base Upstash et les variables
+      <code>UPSTASH_REDIS_REST_URL</code> / <code>UPSTASH_REDIS_REST_TOKEN</code> sur Vercel.</span>
+  </div>
   <div class="onglets" role="group" aria-label="Filtrer les commandes">
     <button type="button" data-filtre="actives" aria-pressed="true">À traiter</button>
     <button type="button" data-filtre="jour" aria-pressed="false">Tout aujourd’hui</button>
@@ -739,6 +747,9 @@
       /* Plus rien à traiter : la sonnerie n'a plus lieu d'être. */
       if (!refs.length) arreterAlarme();
 
+      /* La console reste utilisable quand le stockage tombe : on le dit en
+         clair plutôt que d'afficher un écran vide sans explication. */
+      $('#panne').hidden = data.stockage !== 'indisponible';
       $('#etat-maj').textContent = 'Mis à jour à ' + heureCourte(new Date().toISOString());
       afficher();
     } catch (err) {
@@ -1059,9 +1070,10 @@
         $('#alerte-stockage').innerHTML = `
           <div class="notice notice--warn" style="margin-bottom:22px">
             <span aria-hidden="true">⚠</span>
-            <span><strong>Stockage non configuré.</strong> Vous pouvez tout voir,
-            mais les modifications ne seront pas enregistrées. Les quatre étapes
-            de mise en service sont dans le README, section « Ruptures de stock ».</span>
+            <span><strong>La base de données ne répond pas.</strong> Vous voyez
+            l'état figé du dépôt ; vos modifications ne seront pas enregistrées.
+            Vérifiez la base Upstash et les variables UPSTASH_REDIS_REST_URL et
+            UPSTASH_REDIS_REST_TOKEN sur Vercel.</span>
           </div>`;
       }
       afficher();

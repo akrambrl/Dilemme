@@ -1080,6 +1080,9 @@ p { margin: 0 0 1em; }
 .slot--asap { grid-column: 1 / -1; background: var(--amber-100); border-color: var(--amber-600); }
 .slot--asap.is-active { background: var(--sage-500); border-color: var(--sage-500); color: var(--sage-900); }
 
+/* `display: flex` l'emporterait sur l'attribut hidden : sans ce rappel, une
+   notice masquée reste affichée, vide. */
+.notice[hidden] { display: none; }
 .notice {
   display: flex; gap: 11px;
   padding: 14px 16px;
@@ -1178,6 +1181,7 @@ body[data-page='carte'] .footer { padding-bottom: 96px; }
 }
 .hero__media video.is-ready { opacity: 1; }
 
+.hero__sound[hidden] { display: none; }
 .hero__sound {
   position: absolute;
   right: 18px;
